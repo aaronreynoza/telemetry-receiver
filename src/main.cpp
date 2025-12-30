@@ -20,7 +20,7 @@ static SPIClass loraSPI(FSPI);
 static Module   loraModule(LORA_CS_PIN, LORA_DIO1_PIN, LORA_RST_PIN, LORA_BUSY_PIN, loraSPI);
 static SX1262   lora(&loraModule);
 
-static const size_t MAX_FIELDS = 16; // device_id + 15 telemetry fields
+static const size_t MAX_FIELDS = 24; // device_id + telemetry + PMU fields
 
 static bool initLoRa() {
   Serial.println("Init SX1262 LoRa RX");
@@ -96,12 +96,9 @@ void loop() {
     size_t count = splitCsv(buf, fields, MAX_FIELDS);
 
     // Expect device_id + 15 telemetry fields (allow missing trailing fields)
-    if (count >= 2 && validLatLon(fields[2], fields[3])) {
-      const char *deviceId = fields[0];
-      // Output: TLM1,device_id,rx_ms,rssi,snr,<original_payload>
+    if (count >= 5 && validLatLon(fields[3], fields[4])) {
+      // Output: TLM1,rx_ms,rssi,snr,<original_payload>
       Serial.print("TLM1,");
-      Serial.print(deviceId);
-      Serial.print(",");
       Serial.print(rxMs);
       Serial.print(",");
       Serial.print(rssi);
